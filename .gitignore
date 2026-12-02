@@ -1,0 +1,21 @@
+# Local databases, caches, backups and private documents
+**/.wrangler/
+**/.dev.vars*
+**/.env*
+!**/.env.example
+**/node_modules/
+**/.cache/
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+*.pdf
+*.epub
+*.zip
+*.bak
+*.backup
+*.log
+*backup*.json
+*export*.json
+.DS_Store

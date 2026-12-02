@@ -1,0 +1,20 @@
+name = "research-atlas-api"
+main = "src/index.js"
+compatibility_date = "2026-11-20"
+
+[assets]
+directory = "../web"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "research-atlas"
+database_id = "REPLACE_WITH_YOUR_EXISTING_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Set these three as Worker variables in Cloudflare Dashboard:
+# ACCESS_TEAM_DOMAIN = "your-team.cloudflareaccess.com"
+# ACCESS_AUD = "the Access application audience tag"
+# OWNER_EMAIL = "your private login email"
+# Access MUST protect ALL worker URLs including previews.

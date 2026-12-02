@@ -1,0 +1,9 @@
+{
+  "name": "Research Atlas",
+  "short_name": "Atlas",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ee",
+  "theme_color": "#f7f5ee",
+  "icons": []
+}

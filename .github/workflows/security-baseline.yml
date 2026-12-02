@@ -1,0 +1,55 @@
+name: Research Atlas security baseline
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Reject sensitive or generated files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys, re
+          files=subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
+          bad=[]
+          for p in filter(None,files):
+              q=p.lower()
+              if (re.search(r'(^|/)(\.wrangler|node_modules|\.env[^/]*|\.dev\.vars[^/]*)($|/)',q)
+                  or q.endswith(('.pdf','.epub','.sqlite','.sqlite3','.db','.zip'))
+                  or ('backup' in q and q.endswith('.json'))):
+                  bad.append(p)
+          if bad:
+              print('Disallowed tracked files:',*bad,sep='\n - ')
+              sys.exit(1)
+          print('No disallowed tracked files')
+          PY
+      - name: JavaScript syntax checks
+        run: |
+          node --check worker/src/index.js
+          node --check web/sync.js
+          node --check web/sw.js
+          node --check web/export-md.js
+      - name: Require committed lockfile before dependency audit
+        shell: bash
+        run: |
+          if [ ! -f worker/package-lock.json ]; then
+            echo 'Missing worker/package-lock.json. Generate locally with npm install --package-lock-only, review and commit it.'
+            exit 1
+          fi
+      - name: Install exact dependencies
+        working-directory: worker
+        run: npm ci --ignore-scripts
+      - name: Audit npm dependencies
+        working-directory: worker
+        run: npm audit --audit-level=high
